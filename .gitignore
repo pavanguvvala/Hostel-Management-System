@@ -1,0 +1,34 @@
+# Compiled class files
+*.class
+
+# Package files
+*.war
+*.ear
+
+# Keep lib/ JARs (required dependencies)
+!lib/*.jar
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build directories
+out/
+build/
+target/
+bin/
+
+# Log files
+*.log

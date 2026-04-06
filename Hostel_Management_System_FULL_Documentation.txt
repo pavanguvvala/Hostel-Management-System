@@ -1,0 +1,1724 @@
+﻿================================================================================
+                    HOSTEL MANAGEMENT SYSTEM
+                  PROJECT DOCUMENTATION REPORT
+================================================================================
+                     Prepared By: Student
+                     Date: April 2026
+================================================================================
+
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+
+1.  Abstract
+2.  Acronyms
+3.  Introduction
+    3.1  Purpose
+    3.2  Scope
+    3.3  Overview
+    3.4  Problem Statement
+    3.5  Proposed Solution
+4.  System Analysis
+    4.1  Existing System
+    4.2  Proposed System
+    4.3  Functional Requirements
+    4.4  Non-Functional Requirements
+    4.5  Hardware Requirements
+    4.6  Software Requirements
+    4.7  Feasibility Study
+5.  Technology Description
+    5.1  Java (JDK 17+)
+    5.2  Java Swing
+    5.3  MySQL 8.0
+    5.4  JDBC (MySQL Connector/J 9.6.0)
+    5.5  Development Tools
+6.  Database Design
+    6.1  ER Diagram Description
+    6.2  Database Schema
+    6.3  Table Descriptions
+    6.4  Relationships Between Tables
+    6.5  Sample Data
+7.  System Design
+    7.1  Architecture Overview
+    7.2  Package Structure
+    7.3  Class Diagram Description
+    7.4  Module Design
+    7.5  User Flow Diagrams
+    7.6  UI/UX Design Principles
+8.  System Implementation
+    8.1  Model Layer
+    8.2  Data Access Object (DAO) Layer
+    8.3  UI Layer â€” Registration Flow
+    8.4  UI Layer â€” Student Dashboard
+    8.5  UI Layer â€” Warden Dashboard
+    8.6  Utility Components
+    8.7  Key Algorithms and Logic
+9.  Conclusion
+10. Future Enhancements
+11. References
+12. Appendix
+    12.1 Complete Database Creation Script
+    12.2 Sample Insertion Records
+    12.3 Project File Structure
+
+
+================================================================================
+1. ABSTRACT
+================================================================================
+
+The Hostel Management System is a comprehensive Java-based desktop application
+designed to digitize and streamline the day-to-day operations of a hostel
+facility. Built using Java Swing for the graphical user interface and MySQL as
+the relational database management system, the application provides a
+role-based, dual-portal system catering to two distinct user roles: Students
+and Wardens.
+
+The Student Portal allows residents to register for hostel accommodation
+through a guided multi-step process (Registration -> Room Selection -> Terms
+& Conditions -> Payment -> Password Setup -> Acknowledgement), manage their
+personal profile, view and pay hostel fees in installments, apply for leave,
+file complaints regarding hostel infrastructure, view hostel notices posted
+by the warden, check the weekly mess menu timetable, view their gate
+entry/exit logs, and access emergency contact information.
+
+The Warden Portal provides administrative capabilities including reviewing
+and approving/rejecting student leave requests, viewing and updating the
+status of student complaints (marking them as In Progress or Resolved),
+posting and deleting notices on the hostel notice board, and monitoring
+student gate entry/exit logs.
+
+The two portals are interconnected through a shared MySQL database, ensuring
+360-degree real-time data synchronization. For example, when a student
+submits a leave request, it instantly appears in the Warden's Leave Requests
+panel. When the warden approves or rejects it, the student's dashboard
+reflects the updated status immediately.
+
+The system employs a three-tier architecture following the Model-View-DAO
+(Data Access Object) design pattern. The Model layer contains POJO (Plain
+Old Java Object) classes representing database entities. The DAO layer
+handles all database interactions using JDBC PreparedStatements for security
+against SQL injection. The View (UI) layer provides a modern, dark-themed
+graphical interface with green accent colors, card-based layouts, and
+consistent styling across all screens.
+
+Key technical highlights include:
+- Role-based authentication with separate dashboards
+- Multi-step registration workflow with room availability checking
+- Term-wise fee management with installment payment support
+- Custom-built date picker components (DateChooser and LeaveDateChooser)
+- Themed dialog system (ThemedDialog) replacing default Java dialogs
+- Window state persistence across page transitions (WindowState utility)
+- Color-coded status indicators throughout the interface
+- Responsive layout design using Swing layout managers
+
+
+================================================================================
+2. ACRONYMS
+================================================================================
+
+Acronym         Full Form
+-------         ---------
+JDK             Java Development Kit
+JRE             Java Runtime Environment
+JVM             Java Virtual Machine
+JDBC            Java Database Connectivity
+SQL             Structured Query Language
+MySQL           My Structured Query Language
+GUI             Graphical User Interface
+UI              User Interface
+UX              User Experience
+DAO             Data Access Object
+POJO            Plain Old Java Object
+CRUD            Create, Read, Update, Delete
+IDE             Integrated Development Environment
+API             Application Programming Interface
+UPI             Unified Payments Interface
+ER              Entity-Relationship
+RDBMS           Relational Database Management System
+AWT             Abstract Window Toolkit
+HTML            HyperText Markup Language
+CSS             Cascading Style Sheets
+RGB             Red Green Blue
+DML             Data Manipulation Language
+DDL             Data Definition Language
+FK              Foreign Key
+PK              Primary Key
+AI              Auto Increment
+JAR             Java Archive
+MVC             Model-View-Controller
+
+
+================================================================================
+3. INTRODUCTION
+================================================================================
+
+
+3.1 Purpose
+-----------
+The purpose of this document is to provide a complete and detailed description
+of the Hostel Management System application. It covers every aspect of the
+project including the system analysis, technology stack, database design,
+system architecture, and implementation details for each module. This document
+serves as both a technical reference and a project report for academic
+evaluation.
+
+
+3.2 Scope
+---------
+The Hostel Management System covers the following functional areas:
+
+For Students:
+  - New student registration and room booking
+  - Secure login with role-based authentication
+  - Profile management (view and edit personal details)
+  - Hostel fee management with term-wise breakdown and online payment
+  - Leave request submission and tracking
+  - Complaint filing and status tracking
+  - Notice board viewing
+  - Weekly mess menu timetable viewing
+  - Gate entry/exit log viewing
+  - Emergency contact information access
+
+For Wardens:
+  - Secure login with role-based authentication
+  - Leave request review, approval, and rejection
+  - Complaint management with status updates
+  - Notice posting and deletion
+  - Gate entry/exit log monitoring
+
+The system does NOT cover:
+  - Web-based or mobile access (desktop-only)
+  - Email/SMS notifications
+  - Actual payment gateway integration (simulated)
+  - Biometric or RFID-based entry logging
+  - Multi-hostel management
+
+
+3.3 Overview
+------------
+The Hostel Management System is a standalone desktop application that runs
+on any machine with Java Runtime Environment (JRE) 17 or higher and a
+MySQL 8.0 server. The application connects to a local MySQL database named
+"hostel_management" and provides two distinct interfaces based on the user's
+role.
+
+The application follows a linear registration flow for new students and
+provides a dashboard-style interface with sidebar navigation for logged-in
+users. All UI components share a consistent dark theme with green accents,
+creating a modern and professional appearance.
+
+
+3.4 Problem Statement
+---------------------
+Traditional hostel management relies heavily on manual processes such as
+paper-based room allocation registers, handwritten leave applications,
+physical complaint books, fee payment through bank challans, and
+notice boards that require physical presence to read.
+
+These manual processes suffer from several issues:
+  - Data is prone to loss, damage, and unauthorized access
+  - Tracking leave requests and complaints is time-consuming
+  - Fee management and receipt generation are error-prone
+  - Communication between students and wardens is slow
+  - Room availability and occupancy tracking is inefficient
+  - No centralized record-keeping system exists
+
+
+3.5 Proposed Solution
+---------------------
+The Hostel Management System addresses all the above problems by providing:
+  - A centralized digital database for all hostel records
+  - Automated room availability checking and allocation
+  - Digital leave request submission and approval workflow
+  - Online complaint filing with real-time status tracking
+  - Term-wise fee management with digital payment simulation
+  - Digital notice board accessible from any terminal
+  - Automated gate entry/exit logging
+  - Role-based access ensuring data security
+
+
+================================================================================
+4. SYSTEM ANALYSIS
+================================================================================
+
+
+4.1 Existing System
+-------------------
+The existing manual system has the following characteristics:
+
+  - Room allocation is done through a register book maintained by the warden
+  - Leave applications are submitted on paper forms
+  - Complaints are written in a physical complaint book
+  - Fee collection is done through bank challans with manual receipt tracking
+  - Notices are posted on physical notice boards
+  - Entry/exit of students is logged in a gate register
+  - All data retrieval requires physical access to registers
+
+Disadvantages of the Existing System:
+  - Time-consuming data entry and retrieval
+  - No backup mechanism for critical data
+  - Difficult to generate reports and statistics
+  - No real-time status updates for students
+  - Physical presence required for all interactions
+  - Prone to human errors in record-keeping
+  - No search or filter capabilities
+
+
+4.2 Proposed System
+-------------------
+The proposed computerized system offers the following advantages:
+
+  - Instant room availability checking and automated allocation
+  - Digital leave workflow with real-time status updates
+  - Searchable and filterable complaint management
+  - Automated fee calculation and installment tracking
+  - Digital notice board accessible from any connected terminal
+  - Automated entry/exit logging with duration calculation
+  - Centralized database with data integrity constraints
+  - Role-based access control for security
+  - Consistent dark-themed professional UI
+
+
+4.3 Functional Requirements
+----------------------------
+
+FR-01: User Authentication
+  - The system shall allow users to log in with username and password
+  - The system shall support two roles: Student and Warden
+  - The system shall redirect users to role-appropriate dashboards
+  - The system shall display error messages for invalid credentials
+
+FR-02: Student Registration
+  - The system shall collect student details: name, email, phone, department,
+    year, address, date of birth, and gender
+  - The system shall validate all input fields before proceeding
+  - The system shall enforce 10-digit phone number validation
+  - The system shall enforce valid email format validation
+
+FR-03: Room Selection
+  - The system shall display available rooms grouped by type (AC/Non-AC)
+    and sharing type (Single/Double/Triple)
+  - The system shall show room number, floor number, and current occupancy
+  - The system shall prevent selection of fully occupied rooms
+  - The system shall display pricing for each room configuration
+
+FR-04: Fee Payment
+  - The system shall display a booking summary with student and room details
+  - The system shall support three payment methods: UPI, Credit/Debit Card,
+    and Net Banking
+  - The system shall split total fee into 3 terms and mark the first as paid
+  - The system shall allow subsequent term payments from the Fee Panel
+
+FR-05: Profile Management
+  - The system shall display student profile with all personal details
+  - The system shall support inline editing of: name, email, phone,
+    department, year, and address
+  - The system shall validate edited fields before saving
+  - The system shall persist changes to the database
+
+FR-06: Leave Management
+  - Students shall be able to submit leave requests with from-date, to-date,
+    and reason
+  - The system shall validate that to-date is on or after from-date
+  - Students shall be able to view their leave history with status
+  - Wardens shall be able to approve or reject pending leave requests
+
+FR-07: Complaint Management
+  - Students shall select complaint type from: Electrical, Plumbing,
+    Cleaning, Furniture, Other
+  - Students shall provide a description for their complaint
+  - Students shall view their complaint history with color-coded status
+  - Wardens shall view all complaints and update status to IN_PROGRESS
+    or RESOLVED
+
+FR-08: Notice Board
+  - Wardens shall be able to post new notices with title and content
+  - Wardens shall be able to delete existing notices
+  - Students shall view all notices in a scrollable card-based layout
+  - Students shall see notices with posted date badges
+
+FR-09: Mess Menu
+  - The system shall display a 7-day weekly mess menu timetable
+  - Each day shall show 4 meals: Breakfast, Lunch, Snacks, Dinner
+  - The current day's menu shall be highlighted automatically
+  - The view shall auto-scroll to today's menu on load
+
+FR-10: Entry/Exit Logs
+  - Students shall view their personal gate entry/exit records
+  - Duration of each outing shall be calculated and displayed
+  - Wardens shall view entry/exit logs for all students
+
+FR-11: Emergency Contacts
+  - The system shall display emergency contact information including
+    Chief Warden, Assistant Warden, Security Office, Ambulance Service,
+    Nearby Hospital, Fire Station, and Police Station
+
+
+4.4 Non-Functional Requirements
+---------------------------------
+
+NFR-01: Usability
+  - The system shall provide a consistent dark-themed UI across all screens
+  - All interactive elements shall have hover effects and hand cursors
+  - Status indicators shall be color-coded (Green=Success, Yellow=Pending,
+    Red=Error/Due)
+
+NFR-02: Performance
+  - Database queries shall execute within 2 seconds
+  - UI transitions between screens shall be instantaneous
+  - Window state shall be preserved across page transitions
+
+NFR-03: Security
+  - All database queries shall use PreparedStatements to prevent SQL injection
+  - Passwords shall be stored and compared as plain text (scope for
+    improvement with hashing in future)
+  - Role-based access shall be enforced at the UI level
+
+NFR-04: Reliability
+  - Database connection errors shall be caught and displayed to the user
+  - Null values shall be handled gracefully with safe string utilities
+  - Form validation shall prevent invalid data from reaching the database
+
+NFR-05: Maintainability
+  - Code shall follow the Model-DAO-View separation of concerns
+  - Each UI panel shall be a separate self-contained class
+  - Common UI patterns shall be extracted into utility classes
+
+
+4.5 Hardware Requirements
+--------------------------
+
+Minimum Requirements:
+  - Processor: Intel Core i3 or equivalent
+  - RAM: 4 GB
+  - Hard Disk: 500 MB free space (for application and database)
+  - Display: 1280 x 720 resolution or higher
+  - Network: Not required (local database)
+
+Recommended Requirements:
+  - Processor: Intel Core i5 or higher
+  - RAM: 8 GB
+  - Hard Disk: 1 GB free space
+  - Display: 1920 x 1080 resolution
+
+
+4.6 Software Requirements
+--------------------------
+
+  - Operating System: Windows 10/11, macOS, or Linux
+  - Java Development Kit (JDK): Version 17 or higher
+  - MySQL Server: Version 8.0 or higher
+  - MySQL Connector/J: Version 9.6.0 (mysql-connector-j-9.6.0.jar)
+  - IDE (for development): IntelliJ IDEA, Eclipse, VS Code, or any
+    Java-compatible IDE
+
+
+4.7 Feasibility Study
+-----------------------
+
+Technical Feasibility:
+  The system uses well-established technologies (Java, Swing, MySQL) with
+  extensive documentation and community support. All required libraries
+  are freely available. The development team possesses the necessary skills.
+  Verdict: FEASIBLE
+
+Economic Feasibility:
+  All technologies used are open-source and free. No licensing costs are
+  involved. The system runs on standard hardware with no special requirements.
+  Verdict: FEASIBLE
+
+Operational Feasibility:
+  The system provides an intuitive graphical interface that requires minimal
+  training. The role-based design ensures users only see relevant features.
+  The dark theme reduces eye strain for extended use.
+  Verdict: FEASIBLE
+
+
+================================================================================
+5. TECHNOLOGY DESCRIPTION
+================================================================================
+
+
+5.1 Java (JDK 17+)
+--------------------
+Java is a high-level, class-based, object-oriented programming language
+designed to have as few implementation dependencies as possible. It follows
+the "Write Once, Run Anywhere" (WORA) principle, meaning compiled Java code
+can run on all platforms that support Java without the need for recompilation.
+
+In this project, Java serves as the core programming language for:
+  - Defining data models (POJOs) for all entities
+  - Implementing business logic and validation rules
+  - Managing database connectivity through JDBC
+  - Building the graphical user interface using Swing
+  - Handling event-driven programming for user interactions
+
+Key Java features used in this project:
+  - Object-Oriented Programming (Encapsulation, Inheritance)
+  - Lambda Expressions (for event handlers)
+  - Collections Framework (ArrayList, List)
+  - Exception Handling (try-catch for database operations)
+  - String Formatting (String.format for currency display)
+  - Date/Time API (java.time.LocalDate, java.time.DayOfWeek)
+
+
+5.2 Java Swing
+---------------
+Java Swing is a GUI widget toolkit included in Java Foundation Classes (JFC).
+It provides a rich set of components for building desktop applications with
+a platform-independent look and feel.
+
+Swing components used in this project:
+  - JFrame: Main application windows (LoginPage, DashboardPage, etc.)
+  - JPanel: Container panels with various layout managers
+  - JLabel: Text and icon display
+  - JTextField: Single-line text input
+  - JPasswordField: Password input with masking
+  - JTextArea: Multi-line text input (for complaints, notices)
+  - JButton: Action buttons with custom styling
+  - JComboBox: Dropdown selection (for complaint types, dates)
+  - JRadioButton: Single-choice selection (for payment methods, gender)
+  - JCheckBox: Boolean selection (for terms agreement)
+  - JTable: Tabular data display (for fees, complaints, leave history)
+  - JScrollPane: Scrollable container for large content
+  - JDialog: Modal dialog windows (ThemedDialog, FeePaymentDialog)
+  - JSeparator: Visual dividing lines
+  - JOptionPane: (Replaced by custom ThemedDialog)
+
+Layout Managers used:
+  - BorderLayout: Primary layout for most frames and panels
+  - GridBagLayout: Complex form layouts with precise control
+  - GridLayout: Uniform grid-based layouts (room selection, info pairs)
+  - BoxLayout: Vertical/horizontal stacking (sidebar, content panels)
+  - FlowLayout: Button panels and inline elements
+  - CardLayout: Dashboard content switching between modules
+
+
+5.3 MySQL 8.0
+--------------
+MySQL is an open-source relational database management system (RDBMS) that
+uses Structured Query Language (SQL) for managing data. It is one of the
+most popular databases for web and desktop applications.
+
+In this project, MySQL is used to:
+  - Store all persistent data (users, students, rooms, fees, etc.)
+  - Enforce data integrity through constraints (PRIMARY KEY, FOREIGN KEY,
+    UNIQUE, NOT NULL, DEFAULT)
+  - Support concurrent access from multiple application instances
+  - Provide ACID (Atomicity, Consistency, Isolation, Durability) compliance
+
+Database Configuration:
+  - Host: localhost
+  - Port: 3306
+  - Database Name: hostel_management
+  - Username: root
+  - Password: root
+  - Character Set: UTF-8 (default)
+
+
+5.4 JDBC (MySQL Connector/J 9.6.0)
+------------------------------------
+JDBC (Java Database Connectivity) is a Java API that enables Java programs
+to interact with databases. MySQL Connector/J is the official JDBC driver
+for MySQL databases.
+
+In this project, JDBC is used through the DBConnection utility class which:
+  - Loads the MySQL JDBC driver (com.mysql.cj.jdbc.Driver)
+  - Establishes connections using DriverManager.getConnection()
+  - Uses PreparedStatements for parameterized queries (SQL injection prevention)
+  - Handles connection lifecycle (open, use, close)
+
+The driver JAR file (mysql-connector-j-9.6.0.jar) must be included in the
+project classpath for database connectivity.
+
+
+5.5 Development Tools
+----------------------
+  - IDE: Any Java-compatible IDE (IntelliJ IDEA / Eclipse / VS Code)
+  - Build: Manual compilation with javac or IDE-managed build
+  - Database Client: MySQL Workbench or command-line MySQL client
+  - Version Control: Git (optional)
+
+
+================================================================================
+6. DATABASE DESIGN
+================================================================================
+
+
+6.1 ER Diagram Description
+----------------------------
+The Entity-Relationship model for the Hostel Management System consists of
+the following entities and their relationships:
+
+Entities:
+  1. Users         - Stores login credentials and roles
+  2. Students      - Stores detailed student profiles
+  3. Rooms         - Stores room details and occupancy
+  4. Leave_Requests - Stores leave applications
+  5. Complaints    - Stores infrastructure complaints
+  6. Fees          - Stores term-wise fee records
+  7. Entry_Log     - Stores gate entry/exit timestamps
+  8. Notices       - Stores warden announcements
+  9. Mess_Menu     - Stores weekly meal plans
+
+Relationships:
+  - Users (1) ---- (1) Students    [One-to-One via roll_no]
+  - Students (1) ---- (M) Leave_Requests [One-to-Many via roll_no]
+  - Students (1) ---- (M) Complaints     [One-to-Many via roll_no]
+  - Students (1) ---- (M) Fees           [One-to-Many via roll_no]
+  - Students (1) ---- (M) Entry_Log      [One-to-Many via roll_no]
+  - Rooms (1) ---- (M) Students          [One-to-Many via room_no]
+  - Notices and Mess_Menu are independent entities (no FK relationships)
+
+
+6.2 Database Schema
+--------------------
+Database Name: hostel_management
+Total Tables: 9
+
+The database is created using the script db_creation.sql which includes:
+  - CREATE DATABASE IF NOT EXISTS hostel_management
+  - USE hostel_management
+  - DROP TABLE IF EXISTS (for clean reinstallation)
+  - CREATE TABLE statements for all 9 tables
+  - INSERT statements for initial data (rooms, mess menu, default warden)
+
+
+6.3 Table Descriptions
+-----------------------
+
+TABLE 1: users
+Purpose: Stores authentication credentials for all system users.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Unique user ID
+name          | VARCHAR(100)    | NOT NULL              | Full name
+username      | VARCHAR(50)     | UNIQUE, NOT NULL      | Login username
+password      | VARCHAR(100)    | NOT NULL              | Login password
+role          | VARCHAR(20)     | NOT NULL              | "student" or "warden"
+---------------------------------------------------------------------------
+
+TABLE 2: rooms
+Purpose: Stores all hostel room details with occupancy tracking.
+---------------------------------------------------------------------------
+Column Name      | Data Type    | Constraints          | Description
+---------------------------------------------------------------------------
+room_no          | INT          | PK, NOT NULL         | Unique room number
+floor_no         | INT          | NOT NULL              | Floor number (1-3)
+room_type        | VARCHAR(20)  | NOT NULL              | "AC" or "Non-AC"
+share_type       | VARCHAR(20)  | NOT NULL              | "Single"/"Double"/"Triple"
+max_occupants    | INT          | NOT NULL              | Maximum capacity
+current_occupants| INT          | DEFAULT 0             | Current residents count
+---------------------------------------------------------------------------
+
+TABLE 3: students
+Purpose: Stores comprehensive student profile and booking details.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Auto-increment ID
+roll_no       | VARCHAR(20)     | UNIQUE, NOT NULL      | Roll number
+name          | VARCHAR(100)    | NOT NULL              | Full name
+email         | VARCHAR(100)    |                       | Email address
+mobile_no     | VARCHAR(15)     |                       | Mobile number
+department    | VARCHAR(50)     |                       | Academic department
+year          | INT             |                       | Year of study (1-6)
+address       | VARCHAR(255)    |                       | Home address
+dob           | VARCHAR(20)     |                       | Date of birth
+gender        | VARCHAR(10)     |                       | Male/Female/Other
+room_no       | INT             |                       | Allocated room number
+room_type     | VARCHAR(20)     |                       | AC or Non-AC
+share_type    | VARCHAR(20)     |                       | Single/Double/Triple
+floor_no      | INT             |                       | Floor number
+booking_date  | VARCHAR(20)     |                       | Date of booking
+---------------------------------------------------------------------------
+
+TABLE 4: leave_requests
+Purpose: Stores student leave applications with approval status.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Request ID
+roll_no       | VARCHAR(20)     | NOT NULL              | Student roll number
+from_date     | VARCHAR(20)     | NOT NULL              | Leave start date
+to_date       | VARCHAR(20)     | NOT NULL              | Leave end date
+reason        | TEXT            |                       | Reason for leave
+status        | VARCHAR(20)     | DEFAULT 'PENDING'     | PENDING/APPROVED/REJECTED
+applied_on    | VARCHAR(30)     |                       | Application timestamp
+---------------------------------------------------------------------------
+
+TABLE 5: complaints
+Purpose: Stores infrastructure complaints filed by students.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Complaint ID
+roll_no       | VARCHAR(20)     | NOT NULL              | Student roll number
+room_no       | INT             | DEFAULT 0             | Room number
+type          | VARCHAR(50)     | NOT NULL              | Complaint category
+description   | TEXT            |                       | Detailed description
+status        | VARCHAR(20)     | DEFAULT 'SUBMITTED'   | SUBMITTED/IN_PROGRESS/RESOLVED
+submitted_on  | VARCHAR(30)     |                       | Submission timestamp
+---------------------------------------------------------------------------
+
+TABLE 6: fees
+Purpose: Stores term-wise fee breakdown and payment status.
+---------------------------------------------------------------------------
+Column Name    | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id             | INT             | PK, AI, NOT NULL     | Fee record ID
+roll_no        | VARCHAR(20)     | NOT NULL              | Student roll number
+term_name      | VARCHAR(50)     | NOT NULL              | "Term 1"/"Term 2"/"Term 3"
+amount         | INT             | NOT NULL              | Fee amount in INR
+status         | VARCHAR(20)     | DEFAULT 'DUE'         | PAID or DUE
+payment_date   | VARCHAR(30)     |                       | Date of payment
+---------------------------------------------------------------------------
+
+TABLE 7: entry_log
+Purpose: Stores gate entry and exit timestamps for students.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Log entry ID
+roll_no       | VARCHAR(20)     | NOT NULL              | Student roll number
+entry_time    | VARCHAR(50)     |                       | Entry timestamp
+exit_time     | VARCHAR(50)     |                       | Exit timestamp
+---------------------------------------------------------------------------
+
+TABLE 8: notices
+Purpose: Stores warden announcements for the hostel notice board.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Notice ID
+title         | VARCHAR(200)    | NOT NULL              | Notice heading
+content       | TEXT            |                       | Notice body text
+posted_on     | VARCHAR(30)     |                       | Posting date
+---------------------------------------------------------------------------
+
+TABLE 9: mess_menu
+Purpose: Stores the weekly mess meal schedule.
+---------------------------------------------------------------------------
+Column Name   | Data Type       | Constraints          | Description
+---------------------------------------------------------------------------
+id            | INT             | PK, AI, NOT NULL     | Menu entry ID
+day           | VARCHAR(20)     | NOT NULL              | Day of the week
+meal_type     | VARCHAR(20)     | NOT NULL              | Breakfast/Lunch/Snacks/Dinner
+items         | TEXT            |                       | Menu items description
+---------------------------------------------------------------------------
+
+
+6.4 Relationships Between Tables
+----------------------------------
+
+1. users.username = students.roll_no
+   Nature: One-to-One
+   Description: Each student has exactly one user account. The student's
+   roll number is used as their username for login.
+
+2. students.room_no -> rooms.room_no
+   Nature: Many-to-One
+   Description: Multiple students can be allocated to the same room
+   (based on sharing type). A room can have up to max_occupants students.
+
+3. leave_requests.roll_no -> students.roll_no
+   Nature: Many-to-One
+   Description: A student can submit multiple leave requests over time.
+
+4. complaints.roll_no -> students.roll_no
+   Nature: Many-to-One
+   Description: A student can file multiple complaints.
+
+5. fees.roll_no -> students.roll_no
+   Nature: Many-to-One
+   Description: Each student has 3 fee records (one per term).
+
+6. entry_log.roll_no -> students.roll_no
+   Nature: Many-to-One
+   Description: Each student can have multiple entry/exit log records.
+
+
+6.5 Sample Data
+----------------
+
+The system pre-populates the following data on initialization:
+
+Rooms (18 rooms total):
+  Floor 1 (Rooms 101-106): 2x AC Single, 2x AC Double, 2x AC Triple
+  Floor 2 (Rooms 201-206): 2x Non-AC Single, 2x Non-AC Double, 2x Non-AC Triple
+  Floor 3 (Rooms 301-306): 1x AC Single, 1x AC Double, 1x AC Triple,
+                            1x Non-AC Single, 1x Non-AC Double, 1x Non-AC Triple
+
+Room Pricing:
+  AC Single:      Rs. 1,20,000/year
+  AC Double:      Rs.   90,000/year
+  AC Triple:      Rs.   70,000/year
+  Non-AC Single:  Rs.   80,000/year
+  Non-AC Double:  Rs.   60,000/year
+  Non-AC Triple:  Rs.   45,000/year
+
+Default Warden Account:
+  Username: admin
+  Password: admin123
+  Name: Dr. Ramesh Kumar
+  Role: warden
+
+Mess Menu: Full 7-day weekly timetable with 4 meals per day (28 entries)
+
+Sample Test Data (from db_insertion_records.sql):
+  - Additional leave requests for testing
+  - Sample complaints for testing warden functionality
+================================================================================
+7. SYSTEM DESIGN
+================================================================================
+
+
+7.1 Architecture Overview
+--------------------------
+The Hostel Management System follows a Three-Tier Architecture implemented
+using the Model-View-DAO (Data Access Object) design pattern:
+
+  +------------------+     +------------------+     +------------------+
+  |   PRESENTATION   |     |   DATA ACCESS    |     |    DATABASE      |
+  |   LAYER (UI)     |<--->|   LAYER (DAO)    |<--->|   LAYER (MySQL)  |
+  |                  |     |                  |     |                  |
+  |  - LoginPage     |     |  - UserDAO       |     |  - users         |
+  |  - DashboardPage |     |  - StudentDAO    |     |  - students      |
+  |  - ProfilePanel  |     |  - ComplaintDAO  |     |  - rooms         |
+  |  - LeavePanel    |     |  - LeaveDAO      |     |  - complaints    |
+  |  - ComplaintPanel|     |  - FeeDAO        |     |  - leave_requests|
+  |  - FeePanel      |     |  - NoticeDAO     |     |  - fees          |
+  |  - NoticePanel   |     |  - EntryLogDAO   |     |  - entry_log     |
+  |  - MessMenuPanel |     |  - MessMenuDAO   |     |  - notices       |
+  |  - EmergencyPanel|     |  - DataStore     |     |  - mess_menu     |
+  |  - EntryLogPanel |     |  - DBConnection  |     |                  |
+  |  - WardenDashboard|    |                  |     |                  |
+  +------------------+     +------------------+     +------------------+
+          |                         |
+          v                         v
+  +------------------+     +------------------+
+  |  MODEL LAYER     |     |  UTILITY LAYER   |
+  |  (POJOs)         |     |                  |
+  |                  |     |  - WindowState   |
+  |  - User          |     |  - ThemedDialog  |
+  |  - Student       |     |  - DateChooser   |
+  |  - Room          |     |  - LeaveDateChooser|
+  |  - Complaint     |     |                  |
+  |  - LeaveRequest  |     |                  |
+  |  - FeeRecord     |     |                  |
+  |  - Notice        |     |                  |
+  |  - EntryLog      |     |                  |
+  |  - MessMenu      |     |                  |
+  +------------------+     +------------------+
+
+
+7.2 Package Structure
+----------------------
+
+Java_proj/
+|
+|-- hostel/
+|   |-- HostelManagementApp.java       (Main entry point)
+|   |
+|   |-- model/                          (Data Model Classes - POJOs)
+|   |   |-- User.java                   (User entity)
+|   |   |-- Student.java                (Student entity)
+|   |   |-- Room.java                   (Room entity)
+|   |   |-- Complaint.java              (Complaint entity)
+|   |   |-- LeaveRequest.java           (Leave request entity)
+|   |   |-- FeeRecord.java              (Fee record entity)
+|   |   |-- Notice.java                 (Notice entity)
+|   |   |-- EntryLog.java               (Entry log entity)
+|   |   |-- MessMenu.java               (Mess menu entity)
+|   |
+|   |-- dao/                            (Data Access Object Layer)
+|   |   |-- DBConnection.java           (Database connection utility)
+|   |   |-- DataStore.java              (In-memory state + room init)
+|   |   |-- UserDAO.java                (User CRUD operations)
+|   |   |-- StudentDAO.java             (Student CRUD operations)
+|   |   |-- ComplaintDAO.java           (Complaint CRUD operations)
+|   |   |-- LeaveDAO.java               (Leave request CRUD operations)
+|   |   |-- FeeDAO.java                 (Fee management operations)
+|   |   |-- NoticeDAO.java              (Notice CRUD operations)
+|   |   |-- EntryLogDAO.java            (Entry log operations)
+|   |   |-- MessMenuDAO.java            (Mess menu retrieval)
+|   |
+|   |-- ui/                             (User Interface Layer)
+|       |-- LoginPage.java              (Login screen)
+|       |-- RegistrationPage.java       (New student registration)
+|       |-- RoomSelectionPage.java       (Room browsing and selection)
+|       |-- TermsPage.java              (Terms & conditions acceptance)
+|       |-- PaymentPage.java            (Initial fee payment)
+|       |-- SetPasswordPage.java        (Account credential setup)
+|       |-- AcknowledgementPage.java    (Booking confirmation)
+|       |-- DashboardPage.java          (Student dashboard)
+|       |-- ProfilePanel.java           (Student profile view/edit)
+|       |-- LeavePanel.java             (Leave request form & history)
+|       |-- ComplaintPanel.java         (Complaint submission & history)
+|       |-- FeePanel.java               (Fee summary & term breakdown)
+|       |-- FeePaymentDialog.java       (Term payment processing dialog)
+|       |-- NoticePanel.java            (Notice board display)
+|       |-- MessMenuPanel.java          (Weekly mess menu timetable)
+|       |-- EmergencyPanel.java         (Emergency contacts display)
+|       |-- EntryLogPanel.java          (Student entry/exit logs)
+|       |-- WardenDashboardPage.java    (Warden dashboard)
+|       |-- WardenLeavePanel.java       (Warden leave management)
+|       |-- WardenComplaintPanel.java   (Warden complaint management)
+|       |-- WardenNoticePanel.java      (Warden notice management)
+|       |-- WardenEntryLogPanel.java    (Warden entry log viewing)
+|       |-- ThemedDialog.java           (Custom themed dialogs)
+|       |-- WindowState.java            (Window state persistence)
+|       |-- DateChooser.java            (DOB date picker component)
+|       |-- LeaveDateChooser.java       (Leave date picker component)
+|
+|-- db_creation.sql                     (Database setup script)
+|-- db_insertion_records.sql            (Sample test data)
+|-- Hostel_Management_Project_Explanation.txt  (Project overview)
+
+Total Source Files: 36 Java files
+Total Lines of Code: Approximately 7,500+
+
+
+7.3 Class Diagram Description
+-------------------------------
+
+Model Classes (hostel.model):
+  All model classes are POJOs (Plain Old Java Objects) with:
+  - Private fields matching database column names
+  - Public getter and setter methods for all fields
+  - Multiple constructors (default + parameterized)
+  - No business logic (pure data containers)
+
+DAO Classes (hostel.dao):
+  - Each DAO class corresponds to one database table
+  - Each DAO creates its own DBConnection instance
+  - All SQL queries use PreparedStatements
+  - Methods return boolean (success/failure) or entity objects/lists
+  - Exception handling with try-catch blocks
+
+UI Classes (hostel.ui):
+  - JFrame subclasses for standalone windows (LoginPage, DashboardPage, etc.)
+  - JPanel subclasses for embeddable panels (ProfilePanel, LeavePanel, etc.)
+  - JDialog subclasses for modal dialogs (FeePaymentDialog, ThemedDialog)
+  - All UI classes share a consistent color theme defined as static constants
+
+
+7.4 Module Design
+------------------
+
+MODULE 1: Authentication Module
+  Classes: LoginPage, UserDAO, User
+  Flow:
+    1. User selects role (Student/Warden) via JRadioButton
+    2. User enters username and password
+    3. LoginPage calls UserDAO.authenticate(username, password, role)
+    4. UserDAO executes: SELECT * FROM users WHERE username=? AND password=?
+       AND role=?
+    5. If match found: redirect to DashboardPage (student) or
+       WardenDashboardPage (warden)
+    6. If no match: display ThemedDialog error message
+    7. "Register as Student" link navigates to RegistrationPage
+
+MODULE 2: Registration Module
+  Classes: RegistrationPage, RoomSelectionPage, TermsPage, PaymentPage,
+           SetPasswordPage, AcknowledgementPage, StudentDAO, UserDAO,
+           FeeDAO, DataStore
+  Flow:
+    1. RegistrationPage: Collects personal details (name, email, phone,
+       department, year, address, DOB, gender)
+    2. RoomSelectionPage: Displays available rooms with filtering by type
+       and sharing. Student selects a room.
+    3. TermsPage: Displays hostel rules & regulations. Student must check
+       "I agree" checkbox to proceed.
+    4. PaymentPage: Shows booking summary, payment method selection (UPI/
+       Card/Net Banking), processes initial payment. Calls FeeDAO.initializeFees()
+       to split total into 3 terms with Term 1 marked as PAID.
+    5. SetPasswordPage: Student sets username (defaults to roll number) and
+       password. Creates user account via UserDAO.registerUser().
+       Creates student profile via StudentDAO.saveStudent().
+       Updates room occupancy via StudentDAO.incrementRoomOccupancy().
+    6. AcknowledgementPage: Displays booking confirmation with all details.
+       "Go to Login" button navigates back to LoginPage.
+
+MODULE 3: Student Dashboard Module
+  Classes: DashboardPage, ProfilePanel, LeavePanel, ComplaintPanel, FeePanel,
+           NoticePanel, MessMenuPanel, EmergencyPanel, EntryLogPanel
+  Design: Uses CardLayout for switching between panels via sidebar navigation.
+  Sidebar Buttons: Home, Profile, Leave, Complaints, Fees, Notices,
+                   Mess Menu, Emergency, Entry Log, Logout
+  Home Panel: Summary cards showing Leave Status, Complaint Status, Fee
+              Summary, Latest Notices, Today's Menu with clickable cards
+              that navigate to detailed panels.
+
+MODULE 4: Warden Dashboard Module
+  Classes: WardenDashboardPage, WardenLeavePanel, WardenComplaintPanel,
+           WardenNoticePanel, WardenEntryLogPanel
+  Design: Uses CardLayout similar to Student Dashboard but with warden-
+          specific modules.
+  Sidebar Buttons: Leave Requests, Complaints, Add Notice, Entry/Exit Logs,
+                   Logout
+
+
+7.5 User Flow Diagrams
+------------------------
+
+FLOW 1: New Student Registration
+
+  [Start] -> [LoginPage] -> [Click "Register as Student"]
+    -> [RegistrationPage: Fill Details] -> [Click NEXT]
+    -> [RoomSelectionPage: Select Room Type & Room] -> [Click PROCEED]
+    -> [TermsPage: Read & Agree to Terms] -> [Click PROCEED TO PAYMENT]
+    -> [PaymentPage: Select Payment Method] -> [Click PAY]
+    -> [SetPasswordPage: Set Username & Password] -> [Click CREATE ACCOUNT]
+    -> [AcknowledgementPage: View Confirmation] -> [Click GO TO LOGIN]
+    -> [LoginPage] -> [End]
+
+FLOW 2: Student Login & Dashboard Use
+
+  [Start] -> [LoginPage: Select Student Role, Enter Credentials]
+    -> [Click LOGIN] -> [DashboardPage: Home Panel]
+    -> [Click Sidebar Button] -> [Corresponding Panel Loads]
+    -> [Interact with Panel (Submit/View/Edit)]
+    -> [Click Logout] -> [Confirm] -> [LoginPage] -> [End]
+
+FLOW 3: Warden Login & Management
+
+  [Start] -> [LoginPage: Select Warden Role, Enter Credentials]
+    -> [Click LOGIN] -> [WardenDashboardPage: Leave Requests Panel]
+    -> [Select Leave/Complaint] -> [Click Approve/Reject/Update]
+    -> [OR] [Post/Delete Notice]
+    -> [Click Logout] -> [Confirm] -> [LoginPage] -> [End]
+
+FLOW 4: Fee Payment (Post-Registration)
+
+  [DashboardPage] -> [Click "Fees" in Sidebar]
+    -> [FeePanel: View Summary & Term Breakdown]
+    -> [Click "Pay Now" on DUE Term] -> [FeePaymentDialog Opens]
+    -> [Select Payment Method] -> [Click PAY]
+    -> [FeeDAO.payTerm() Called] -> [Success Dialog]
+    -> [FeePanel Refreshes with Updated Data] -> [End]
+
+
+7.6 UI/UX Design Principles
+------------------------------
+
+Color Theme (consistent across ALL screens):
+  - BG_OUTER:   RGB(44, 62, 80)    - Outermost background
+  - BG_DARK:    RGB(37, 53, 70)    - Main content background
+  - BG_INNER:   RGB(48, 66, 84)    - Card/panel backgrounds
+  - BG_SIDEBAR: RGB(30, 44, 58)    - Sidebar background
+  - GREEN:      RGB(46, 204, 113)  - Primary accent (buttons, borders, headers)
+  - YELLOW:     RGB(241, 196, 15)  - Secondary accent (warnings, highlights)
+  - RED:        RGB(231, 76, 60)   - Danger accent (errors, cancellation)
+  - TEXT_WHITE:  RGB(255,255,255)   - Primary text
+  - TEXT_MUTED: RGB(189, 195, 199) - Secondary/label text
+
+UI Patterns:
+  - Card-based layouts with 1px colored borders
+  - Green accent borders on active/important elements
+  - Color-coded status indicators:
+      GREEN  = PAID, APPROVED, RESOLVED, Success
+      YELLOW = PENDING, SUBMITTED, Warning
+      RED    = DUE, REJECTED, Error
+      BLUE   = IN_PROGRESS, Information
+  - Alternating row colors in tables (BG_INNER / darker shade)
+  - Custom styled table headers with green background
+  - Hand cursor on interactive elements
+  - Consistent font usage: Arial family throughout
+  - Unicode symbols for visual accents (squares, bullets, checkmarks)
+
+
+================================================================================
+8. SYSTEM IMPLEMENTATION
+================================================================================
+
+
+8.1 Model Layer (hostel.model)
+-------------------------------
+
+User.java (118 lines):
+  Fields: id (int), name (String), username (String), password (String),
+          role (String)
+  Constructors: Default, Full (5 params), Login (3 params: username,
+                password, role)
+  Purpose: Maps to the 'users' table for authentication
+
+Student.java (151 lines):
+  Fields: id (int), rollNo, name, email, mobileNo, department, year (int),
+          address, dob, gender, roomNo (int), roomType, shareType,
+          floorNo (int), bookingDate
+  Constructors: Default, Registration (10 params), Full (15 params)
+  Purpose: Maps to the 'students' table for complete student profile
+
+Room.java (37 lines):
+  Fields: roomNo (int), floorNo (int), roomType, shareType,
+          maxOccupants (int), currentOccupants (int)
+  Purpose: Maps to the 'rooms' table for room availability
+
+Complaint.java (101 lines):
+  Fields: id (int), rollNo, roomNo (int), type, description, status,
+          submittedOn
+  Constructors: Default, Submission (3 params: rollNo, type, description)
+  Note: Submission constructor auto-sets status to "SUBMITTED" and
+        submittedOn to current date/time formatted as "dd/MM/yyyy hh:mm a"
+
+LeaveRequest.java (92 lines):
+  Fields: id (int), rollNo, fromDate, toDate, reason, status, appliedOn
+  Constructors: Default, Submission (4 params)
+  Note: Submission constructor auto-sets status to "PENDING" and
+        appliedOn to current date/time
+
+FeeRecord.java (58 lines):
+  Fields: id (int), rollNo, termName, amount (int), status, paymentDate
+  Purpose: Represents one installment term
+
+Notice.java (58 lines):
+  Fields: id (int), title, content, postedOn
+  Purpose: Represents a hostel announcement
+
+EntryLog.java (40 lines):
+  Fields: id (int), rollNo, entryTime, exitTime
+  Purpose: Represents one gate entry/exit record
+
+MessMenu.java (61 lines):
+  Fields: id (int), day, mealType, items
+  Purpose: Represents one meal entry in the weekly menu
+
+
+8.2 Data Access Object (DAO) Layer (hostel.dao)
+-------------------------------------------------
+
+DBConnection.java (41 lines):
+  Method: getConnection() - static
+  Returns: java.sql.Connection to hostel_management database
+  Driver: com.mysql.cj.jdbc.Driver
+  URL: jdbc:mysql://localhost:3306/hostel_management
+  Credentials: root / root
+  Error Handling: Prints stack trace and returns null on failure
+
+DataStore.java (161 lines):
+  Pattern: Singleton-like with static state
+  Fields: students (ArrayList<Student>), rooms (ArrayList<Room>),
+          currentStudent (Student)
+  Key Methods:
+    - initialize(): Loads rooms from DB, falls back to initializeRooms()
+    - initializeRooms(): Creates 18 rooms with INSERT IGNORE and inserts
+      into the rooms table
+    - getPrice(roomType, shareType): Returns fee based on room configuration
+    - loadRoomsFromDB(): Fetches all rooms from database into memory
+    - Room Layout:
+        Floor 1: Rooms 101-106 (AC rooms)
+        Floor 2: Rooms 201-206 (Non-AC rooms)
+        Floor 3: Rooms 301-306 (Mixed AC/Non-AC)
+
+UserDAO.java (104 lines):
+  Methods:
+    - authenticate(username, password, role): Validates credentials against
+      database, returns User object or null
+    - registerUser(User): Inserts new user record, returns boolean
+    - isUsernameTaken(username): Checks if username already exists
+
+StudentDAO.java (191 lines):
+  Methods:
+    - saveStudent(Student): Inserts student record into database
+    - getStudentByRollNo(rollNo): Retrieves complete student profile
+    - updateStudentProfile(Student): Updates name, email, phone, department,
+      year, address for a given roll number
+    - incrementRoomOccupancy(roomNo): Increments current_occupants by 1
+    - getAvailableRooms(roomType, shareType): Returns rooms where
+      current_occupants < max_occupants
+    - getRoomNo(roomNo): Fetches a specific room's current occupancy
+
+ComplaintDAO.java (120 lines):
+  Methods:
+    - submitComplaint(Complaint): Inserts complaint and sets auto-generated ID
+    - getComplaintsByStudent(rollNo): Returns student's complaints (newest first)
+    - getAllComplaints(): Returns all complaints with room_no joined from
+      students table (used by warden)
+    - updateComplaintStatus(id, newStatus): Updates complaint status
+
+LeaveDAO.java (117 lines):
+  Methods:
+    - applyLeave(LeaveRequest): Inserts leave request and sets auto-generated ID
+    - getLeaveHistory(rollNo): Returns student's leave requests (newest first)
+    - getAllLeaveRequests(): Returns all leave requests (for warden)
+    - updateLeaveStatus(id, newStatus): Updates leave status
+
+FeeDAO.java (186 lines):
+  Methods:
+    - initializeFees(rollNo, totalFee): Splits fee into 3 terms
+      (Term 1 = totalFee/3, Term 2 = totalFee/3, Term 3 = remainder)
+      Marks Term 1 as PAID with current date
+    - getFeeDetails(student): Returns all fee records for a student
+    - getTotalPaid(rollNo): SUM of amounts where status='PAID'
+    - getTotalDue(rollNo): SUM of amounts where status='DUE'
+    - getOverallStatus(rollNo): Returns "PAID" (all paid), "PARTIAL"
+      (some paid), or "DUE" (none paid)
+    - payTerm(rollNo, termIndex): Marks specific term as paid
+
+NoticeDAO.java (97 lines):
+  Methods:
+    - addNotice(title, content, postedOn): Inserts new notice
+    - getAllNotices(): Returns all notices ordered by id DESC
+    - deleteNotice(id): Deletes notice by ID
+
+EntryLogDAO.java (83 lines):
+  Methods:
+    - getLogsByStudent(rollNo): Returns student's entry/exit logs
+    - addLog(EntryLog): Inserts new log record
+    - getAllLogs(): Returns all logs (for warden)
+
+MessMenuDAO.java (46 lines):
+  Methods:
+    - getMenuByDay(day): Returns all meals for a specific day
+
+
+8.3 UI Layer â€” Registration Flow
+-----------------------------------
+
+LoginPage.java (273 lines):
+  Type: JFrame
+  Features:
+    - Role selection via JRadioButton (Student / Warden)
+    - Username and Password fields with themed styling
+    - LOGIN button triggers authentication via UserDAO
+    - "Register as Student" link at bottom for new registrations
+    - Consistent dark theme with green accents
+    - WindowState.applyTo(this) for window state restoration
+
+RegistrationPage.java (190 lines):
+  Type: JFrame
+  Fields Collected: Name, Email, Phone, Department, Year, Address, DOB
+                    (via DateChooser), Gender (via JRadioButton), Roll Number
+  Validations: Non-empty name, valid email format, 10-digit phone number
+  Navigation: NEXT -> RoomSelectionPage, BACK -> LoginPage
+
+RoomSelectionPage.java (502 lines):
+  Type: JFrame
+  Features:
+    - Room type filter: JComboBox with "All Types", "AC", "Non-AC"
+    - Share type filter: JComboBox with "All Sharing", "Single", "Double",
+      "Triple"
+    - Dynamic room card grid rebuilt on filter change
+    - Each room card shows: Room Number, Floor, Type, Sharing, Occupancy
+    - Available rooms are clickable, full rooms show "FULL" badge
+    - Price display area updates on room selection
+    - Selected room highlighted with green border
+  Navigation: PROCEED -> TermsPage, BACK -> RegistrationPage
+
+TermsPage.java (169 lines):
+  Type: JFrame
+  Content: 7 sections of rules covering general rules, timings, mess timings,
+           mess rules, payment rules, refund/cancellation policy, and room
+           change policy
+  Interaction: JCheckBox "I agree" must be checked to enable PROCEED button
+  Navigation: PROCEED TO PAYMENT -> PaymentPage, BACK -> RoomSelectionPage
+
+PaymentPage.java (367 lines):
+  Type: JFrame
+  Features:
+    - Booking summary showing student name, roll number, room details, total fee
+    - Payment method selection via JRadioButton (UPI / Card / Net Banking)
+    - Calls DataStore.getPrice() for fee calculation
+    - Calls FeeDAO.initializeFees() to create 3 term records
+    - Simulates payment processing with progress dialog
+  Navigation: On success -> SetPasswordPage, BACK -> RoomSelectionPage
+
+SetPasswordPage.java (184 lines):
+  Type: JFrame
+  Features:
+    - Username field (pre-filled with roll number, editable)
+    - Password and Confirm Password fields (JPasswordField)
+    - Validates password match and username availability
+    - Creates User account via UserDAO.registerUser()
+    - Saves Student profile via StudentDAO.saveStudent()
+    - Updates room occupancy via StudentDAO.incrementRoomOccupancy()
+  Navigation: CREATE ACCOUNT -> AcknowledgementPage
+
+AcknowledgementPage.java (135 lines):
+  Type: JFrame
+  Features:
+    - Displays confirmation with checkmark icon
+    - Shows: Name, Roll No, Room No, Room Type, Floor, Total Fee, Booking Date
+    - All data displayed in a styled summary card
+  Navigation: GO TO LOGIN -> LoginPage
+
+
+8.4 UI Layer â€” Student Dashboard
+-----------------------------------
+
+DashboardPage.java (698 lines):
+  Type: JFrame
+  Layout: BorderLayout with sidebar (WEST) and CardLayout content (CENTER)
+  Sidebar Navigation (10 buttons):
+    - Home, Profile, Leave, Complaints, Fees, Notices, Mess Menu,
+      Emergency, Entry Log, Logout
+  Active Button Styling: Green background with left green border indicator
+  Hover Effects: Background color change on mouse enter/exit
+
+  Home Panel (buildHomePanel method):
+    Contains 6 summary cards:
+    1. Leave Status Card - Shows pending/approved/rejected counts
+    2. Complaint Status Card - Shows submitted/in-progress/resolved counts
+    3. Fee Summary Card - Shows total/paid/due amounts with progress
+    4. Hostel Details Card - Shows room, floor, type, sharing info
+    5. Latest Notices Card - Shows recent 2 notices with view link
+    6. Mess Menu Card - Shows today's meals (Breakfast, Lunch, Dinner)
+    Cards are clickable and navigate to their respective detailed panels.
+
+ProfilePanel.java (512 lines):
+  Type: JPanel
+  Sections:
+    1. Profile Details (editable form): Roll No (read-only), Name, Email,
+       Phone, Department, Year, Address
+    2. Hostel Information: Room No, Room Type, Sharing, Floor, Booked On
+    3. Student Activity Summary: Total/Pending Complaints, Total/Active Leaves
+    4. Emergency Contacts: Chief Warden, Security Office, Medical Emergency
+  Edit Mode: Click "EDIT PROFILE" to swap labels with text fields.
+             Validates and saves via StudentDAO.updateStudentProfile().
+
+LeavePanel.java (339 lines):
+  Type: JPanel
+  Sections:
+    1. Leave Request Form: From Date (LeaveDateChooser), To Date
+       (LeaveDateChooser), Reason (JTextArea)
+    2. Leave History Table: Columns - From, To, Reason, Status, Applied On
+  Validations: Both dates required, To >= From, non-empty reason
+  Status Colors: PENDING=Yellow, APPROVED=Green, REJECTED=Red
+
+ComplaintPanel.java (294 lines):
+  Type: JPanel
+  Sections:
+    1. Complaint Form: Type (JComboBox: Electrical/Plumbing/Cleaning/
+       Furniture/Other), Description (JTextArea)
+    2. Complaint History Table: Columns - Type, Description, Status,
+       Submitted On
+  Status Colors: SUBMITTED=Yellow, IN_PROGRESS=Blue, RESOLVED=Green
+
+FeePanel.java (321 lines):
+  Type: JPanel
+  Sections:
+    1. Fee Summary Card: Total Fee, Paid Amount (green), Due Amount
+       (red if >0), Payment Status
+    2. Term-Wise Breakdown Table: Columns - Term, Amount, Status, Paid On,
+       Action
+  Action Column: "Pay Now" button for DUE terms, "PAID" label for paid terms
+  Payment: Clicking "Pay Now" opens FeePaymentDialog
+
+FeePaymentDialog.java (184 lines):
+  Type: JDialog (modal)
+  Features: Payment summary, payment method selection (UPI/Card/Net Banking),
+            PAY button processes via FeeDAO.payTerm(), success callback
+            refreshes parent FeePanel
+
+NoticePanel.java (188 lines):
+  Type: JPanel
+  Features: Card-based display of all notices with alternating accent colors
+            (green, blue, purple). Each card shows title, content, and
+            posted date in a styled badge. Refresh button to reload notices.
+
+MessMenuPanel.java (205 lines):
+  Type: JPanel
+  Features: 7 day cards arranged vertically, each showing 4 meals in a
+            2x2 grid. Today's card highlighted with green border and
+            "(TODAY)" label. Auto-scrolls to today's card on load.
+  Data Source: Hardcoded WEEKLY_MENU array (7 days x 4 meals)
+  Meal Colors: Breakfast=Orange, Lunch=Green, Snacks=Purple, Dinner=Blue
+
+EmergencyPanel.java (157 lines):
+  Type: JPanel
+  Features: 7 contact cards with accent color bars. Each card shows:
+            Title, Name, Description, Phone Number
+  Contacts: Chief Warden, Assistant Warden, Security Office, Ambulance (108),
+            Nearby Hospital, Fire Station (101), Police Station (100)
+
+EntryLogPanel.java (188 lines):
+  Type: JPanel
+  Features: Styled table showing gate entry/exit records with columns:
+            S.No, Exit Time, Entry Time, Duration
+  Duration Calculation: Parses hour from timestamp strings and computes
+                        difference. Duration shown in green.
+
+
+8.5 UI Layer â€” Warden Dashboard
+----------------------------------
+
+WardenDashboardPage.java (209 lines):
+  Type: JFrame
+  Layout: Same sidebar + CardLayout pattern as student dashboard
+  Sidebar: "WARDEN" header with warden name, 4 nav buttons + logout
+  Panels: Leave Requests, Complaints, Add Notice, Entry/Exit Logs
+
+WardenLeavePanel.java (188 lines):
+  Type: JPanel
+  Table Columns: Roll No, From Date, To Date, Reason, Applied On, Status
+  Actions: APPROVE button, REJECT button, REFRESH button
+  Logic: Only PENDING requests can be approved/rejected. Already processed
+         requests show warning dialog.
+
+WardenComplaintPanel.java (191 lines):
+  Type: JPanel
+  Table Columns: Roll No, Room No, Complaint Type, Description, Date, Status
+  Actions: IN PROGRESS button, RESOLVED button, REFRESH button
+  Note: Complaint table includes room_no via JOIN with students table
+  Logic: Already RESOLVED complaints cannot be updated again.
+
+WardenNoticePanel.java (360 lines):
+  Type: JPanel
+  Sections:
+    1. Post Form: Title (JTextField), Content (JTextArea), POST NOTICE and
+       CLEAR buttons
+    2. Existing Notices Table: Columns - Title, Content (truncated), Posted On
+       DELETE and REFRESH buttons
+  Delete: Requires confirmation via ThemedDialog.showConfirm()
+
+WardenEntryLogPanel.java (126 lines):
+  Type: JPanel
+  Data: Hardcoded sample data (15 records) showing student entry/exit times
+  Table Columns: S.No, Roll No, Student Name, Exit Time, Entry Time, Date
+  Cell Colors: Exit time in Yellow, Entry time in Green
+
+
+8.6 Utility Components
+------------------------
+
+ThemedDialog.java (271 lines):
+  Purpose: Replaces default JOptionPane with themed dialogs matching the
+           application's dark color scheme
+  Methods:
+    - showMessage(parent, message, title, type): Shows info/success/warning/
+      error message with themed styling. Type determines accent color and icon.
+    - showConfirm(parent, message, title): Shows Yes/No confirmation dialog,
+      returns boolean.
+  Icons: Success=checkmark, Info=info, Warning=triangle, Error=cross
+  Design: Outer panel (BG_OUTER) -> Card panel (BG_DARK with green border)
+          -> Title (accent-colored) -> Separator -> Message panel (BG_INNER)
+          -> Action buttons
+
+WindowState.java (49 lines):
+  Purpose: Persists window size, position, and maximized state across
+           page transitions so users don't have to resize each new screen
+  Static Fields: width, height, x, y, maximized
+  Methods:
+    - saveFrom(JFrame): Saves current frame's size and position
+    - applyTo(JFrame): Applies saved state to a new frame
+  Usage: Called in every JFrame constructor (applyTo) and before dispose
+         (saveFrom)
+
+DateChooser.java (204 lines):
+  Purpose: Custom date picker component for selecting Date of Birth
+  Design: JPanel with read-only JTextField + "..." button
+  Popup: Modal JDialog with Year (1980-2010), Month, Day dropdowns
+  Day Calculation: Dynamically adjusts days based on selected month/year
+                   using Calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+  Output Format: "dd/MM/yyyy"
+
+LeaveDateChooser.java (219 lines):
+  Purpose: Custom date picker for leave request dates (current/future)
+  Difference from DateChooser: Year range is 2024-2028 (future dates),
+                                defaults to current date
+  Additional Method: reset() - clears selection back to "Select Date"
+
+
+8.7 Key Algorithms and Logic
+-------------------------------
+
+Algorithm 1: Room Availability Check
+  Location: StudentDAO.getAvailableRooms()
+  SQL: SELECT * FROM rooms WHERE room_type=? AND share_type=?
+       AND current_occupants < max_occupants
+  Logic: Only rooms with vacancy are shown as selectable in RoomSelectionPage
+
+Algorithm 2: Fee Splitting
+  Location: FeeDAO.initializeFees(rollNo, totalFee)
+  Logic:
+    int perTerm = totalFee / 3;
+    int remainder = totalFee - (perTerm * 2);
+    Term 1 = perTerm (PAID on registration)
+    Term 2 = perTerm (DUE)
+    Term 3 = remainder (DUE) â€” absorbs rounding difference
+
+Algorithm 3: Room Price Calculation
+  Location: DataStore.getPrice(roomType, shareType)
+  Logic: Switch-case based on combination:
+    AC + Single = 120000
+    AC + Double = 90000
+    AC + Triple = 70000
+    Non-AC + Single = 80000
+    Non-AC + Double = 60000
+    Non-AC + Triple = 45000
+
+Algorithm 4: Duration Calculation
+  Location: EntryLogPanel.calculateDuration()
+  Logic: Parses hours from timestamp strings (format: "dd/MM/yyyy hh:mm AM/PM"),
+         converts to 24-hour format, calculates difference. Handles PM
+         conversion (+12 if not 12 PM) and AM edge case (12 AM = 0).
+
+Algorithm 5: Window State Persistence
+  Location: WindowState.saveFrom() / applyTo()
+  Logic: Before disposing a frame, save its size/position/maximized state
+         to static variables. When creating a new frame, apply those saved
+         values if they exist. Handles maximized state separately.
+
+Algorithm 6: Dynamic Day Calculation in Date Pickers
+  Location: DateChooser.updateDays() / LeaveDateChooser.updateDays()
+  Logic: Uses Calendar.getActualMaximum(DAY_OF_MONTH) to determine the
+         correct number of days for the selected month/year combination.
+         Handles leap years automatically via Java's Calendar API.
+
+
+================================================================================
+9. CONCLUSION
+================================================================================
+
+The Hostel Management System has been successfully designed and implemented
+as a comprehensive Java desktop application that digitizes the complete
+spectrum of hostel management operations. The system achieves its primary
+objectives of:
+
+1. Providing a centralized digital platform for hostel operations that
+   replaces error-prone manual processes with automated digital workflows.
+
+2. Implementing a role-based dual-portal architecture that caters to both
+   students and wardens with dedicated interfaces tailored to their specific
+   needs and responsibilities.
+
+3. Establishing a robust multi-step registration process that guides new
+   students through room selection, terms acceptance, payment processing,
+   and account creation in a seamless, intuitive flow.
+
+4. Delivering real-time data synchronization between student and warden
+   portals through a shared MySQL database, ensuring that actions taken by
+   one user role are immediately visible to the other.
+
+5. Creating a visually consistent, modern, and professional user interface
+   using a carefully chosen dark color theme with green accents, card-based
+   layouts, and color-coded status indicators that enhance usability.
+
+6. Implementing secure data handling practices including PreparedStatements
+   for SQL injection prevention, input validation on all forms, and
+   role-based access control.
+
+The application demonstrates the practical application of several software
+engineering principles including the Model-DAO-View design pattern, separation
+of concerns, code reusability (ThemedDialog, WindowState), and modular
+architecture. The codebase consists of approximately 7,500+ lines of Java
+code across 36 source files, organized into three well-defined packages
+(model, dao, ui).
+
+The project serves as a solid foundation that can be extended with additional
+features as outlined in the Future Enhancements section, making it both a
+functional application and a scalable platform for hostel management.
+
+
+================================================================================
+10. FUTURE ENHANCEMENTS
+================================================================================
+
+1. Password Security Enhancement
+   - Implement password hashing using BCrypt or SHA-256 instead of plain text
+   - Add password strength validation (minimum length, special characters)
+   - Implement forgot password / password reset functionality
+
+2. Email & SMS Notifications
+   - Send email confirmations for registration and fee payment
+   - SMS alerts for leave request status updates
+   - Automated fee reminder notifications before due dates
+
+3. Web-Based and Mobile Access
+   - Develop a web application version using Spring Boot or Jakarta EE
+   - Create a mobile application using Android/iOS for student access
+   - Implement REST API backend for multi-platform support
+
+4. Advanced Payment Integration
+   - Integrate with real payment gateways (Razorpay, Stripe, PayU)
+   - Generate digital payment receipts (PDF format)
+   - Support payment history tracking with transaction IDs
+
+5. Biometric / RFID Entry System
+   - Replace manual entry logging with biometric fingerprint scanners
+   - Integrate RFID card-based gate entry/exit automation
+   - Real-time attendance tracking dashboard
+
+6. Reporting and Analytics
+   - Generate monthly/yearly reports for fee collection
+   - Complaint analysis dashboards with charts and graphs
+   - Room occupancy reports and utilization statistics
+   - Export reports in PDF and Excel formats
+
+7. Multi-Hostel Support
+   - Extend the system to manage multiple hostel blocks
+   - Centralized administration panel for hostel coordinators
+   - Cross-hostel room transfer functionality
+
+8. Enhanced Mess Menu Management
+   - Allow warden to update mess menu from the dashboard
+   - Student feedback/rating system for meals
+   - Special diet preferences and allergy tracking
+
+9. Room Change and Swap Feature
+   - Allow students to request room changes
+   - Room swap functionality between willing students
+   - Warden approval workflow for room changes
+
+10. Data Backup and Recovery
+    - Automated database backup scheduling
+    - One-click database restore functionality
+    - Data export in standard formats (CSV, JSON)
+
+11. Chat / Communication Module
+    - In-app messaging between students and warden
+    - Broadcast messaging for emergency announcements
+    - Complaint discussion thread for follow-up communication
+
+12. Enhanced UI/UX
+    - Theme customization (light mode, multiple color schemes)
+    - Dashboard widget customization
+    - Keyboard shortcuts for power users
+    - Accessibility features (screen reader support, font scaling)
+
+
+================================================================================
+11. REFERENCES
+================================================================================
+
+1. Java SE Documentation
+   Oracle Corporation
+   https://docs.oracle.com/en/java/javase/17/
+
+2. Java Swing Tutorial
+   Oracle Corporation
+   https://docs.oracle.com/javase/tutorial/uiswing/
+
+3. MySQL 8.0 Reference Manual
+   Oracle Corporation
+   https://dev.mysql.com/doc/refman/8.0/en/
+
+4. MySQL Connector/J Documentation
+   Oracle Corporation
+   https://dev.mysql.com/doc/connector-j/en/
+
+5. JDBC API Documentation
+   Oracle Corporation
+   https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/java/sql/package-summary.html
+
+6. Design Patterns: Model-View-Controller
+   Gang of Four â€” Design Patterns: Elements of Reusable Object-Oriented Software
+   Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides
+
+7. Software Engineering: A Practitioner's Approach
+   Roger S. Pressman, McGraw-Hill Education
+
+8. Database System Concepts
+   Abraham Silberschatz, Henry Korth, S. Sudarshan â€” McGraw-Hill Education
+
+
+================================================================================
+12. APPENDIX
+================================================================================
+
+
+12.1 Complete Database Creation Script (db_creation.sql)
+---------------------------------------------------------
+
+-- File: db_creation.sql
+-- Creates the hostel_management database with all 9 tables
+-- and populates initial data (rooms, mess menu, default warden)
+
+Key SQL commands used:
+  CREATE DATABASE IF NOT EXISTS hostel_management;
+  USE hostel_management;
+  DROP TABLE IF EXISTS <table_name>;
+  CREATE TABLE <table_name> (...);
+  INSERT INTO rooms VALUES (...);      -- 18 room records
+  INSERT INTO mess_menu VALUES (...);  -- 28 menu records (7 days x 4 meals)
+  INSERT INTO users VALUES (...);      -- 1 default warden account
+
+(Full script available in the project file: db_creation.sql)
+
+
+12.2 Sample Insertion Records (db_insertion_records.sql)
+---------------------------------------------------------
+
+-- File: db_insertion_records.sql
+-- Contains sample data for testing the system
+
+Sample records include:
+  - Warden user account (admin/admin123)
+  - Sample leave requests with various statuses (PENDING, APPROVED, REJECTED)
+  - Sample complaints with various statuses (SUBMITTED, IN_PROGRESS, RESOLVED)
+  - Sample entry log records
+
+(Full script available in the project file: db_insertion_records.sql)
+
+
+12.3 Project File Structure
+-----------------------------
+
+c:\Users\ASUS\OneDrive\Desktop\Java_proj\
+|
+|-- hostel/
+|   |-- HostelManagementApp.java            (Main class - entry point)
+|   |
+|   |-- model/                              (9 POJO classes)
+|   |   |-- User.java
+|   |   |-- Student.java
+|   |   |-- Room.java
+|   |   |-- Complaint.java
+|   |   |-- LeaveRequest.java
+|   |   |-- FeeRecord.java
+|   |   |-- Notice.java
+|   |   |-- EntryLog.java
+|   |   |-- MessMenu.java
+|   |
+|   |-- dao/                                (10 DAO + utility classes)
+|   |   |-- DBConnection.java
+|   |   |-- DataStore.java
+|   |   |-- UserDAO.java
+|   |   |-- StudentDAO.java
+|   |   |-- ComplaintDAO.java
+|   |   |-- LeaveDAO.java
+|   |   |-- FeeDAO.java
+|   |   |-- NoticeDAO.java
+|   |   |-- EntryLogDAO.java
+|   |   |-- MessMenuDAO.java
+|   |
+|   |-- ui/                                 (26 UI classes)
+|       |-- LoginPage.java
+|       |-- RegistrationPage.java
+|       |-- RoomSelectionPage.java
+|       |-- TermsPage.java
+|       |-- PaymentPage.java
+|       |-- SetPasswordPage.java
+|       |-- AcknowledgementPage.java
+|       |-- DashboardPage.java
+|       |-- ProfilePanel.java
+|       |-- LeavePanel.java
+|       |-- ComplaintPanel.java
+|       |-- FeePanel.java
+|       |-- FeePaymentDialog.java
+|       |-- NoticePanel.java
+|       |-- MessMenuPanel.java
+|       |-- EmergencyPanel.java
+|       |-- EntryLogPanel.java
+|       |-- WardenDashboardPage.java
+|       |-- WardenLeavePanel.java
+|       |-- WardenComplaintPanel.java
+|       |-- WardenNoticePanel.java
+|       |-- WardenEntryLogPanel.java
+|       |-- ThemedDialog.java
+|       |-- WindowState.java
+|       |-- DateChooser.java
+|       |-- LeaveDateChooser.java
+|
+|-- db_creation.sql                         (Database setup script)
+|-- db_insertion_records.sql                (Test data script)
+|-- Hostel_Management_Project_Explanation.txt (Project overview)
+|-- mysql-connector-j-9.6.0.jar             (JDBC driver)
+
+
+================================================================================
+                          END OF DOCUMENT
+================================================================================
